@@ -177,6 +177,56 @@ export function generateX402Manifest({
   };
 }
 
+export function quoteX402Manifest(manifest, { monthlyCallsPerRoute = 10000, upstreamCostUsd = 0.0002 } = {}) {
+  if (!manifest || typeof manifest !== 'object') {
+    throw new Error('manifest must be an object');
+  }
+  const routes = Array.isArray(manifest.routes)
+    ? manifest.routes
+    : Array.isArray(manifest.endpoints)
+      ? manifest.endpoints
+      : [];
+  if (routes.length === 0) {
+    throw new Error('manifest has no routes/endpoints');
+  }
+  assertFiniteNumber(monthlyCallsPerRoute, 'monthlyCallsPerRoute', { min: 1 });
+  assertFiniteNumber(upstreamCostUsd, 'upstreamCostUsd', { min: 0 });
+
+  const quotedRoutes = routes.map((r) => {
+    const rawPrice = Number(r.price_usd ?? r.priceUsd ?? r.amount_usd ?? 0.001);
+    const econ = calcX402Economics({
+      priceUsd: rawPrice > 0 ? rawPrice : 0.001,
+      upstreamCostUsd,
+      monthlyCalls: monthlyCallsPerRoute,
+    });
+    return {
+      method: (r.method || 'POST').toUpperCase(),
+      path: r.path || r.route || '/',
+      priceUsd: econ.priceUsd,
+      grossRevenueUsd: econ.grossRevenueUsd,
+      providerNetUsd: econ.providerNetUsd,
+      gatewayRevenueUsd: econ.gatewayRevenueUsd,
+      oracleRevenueUsd: econ.oracleRevenueUsd,
+    };
+  });
+
+  const totalGrossUsd = round(quotedRoutes.reduce((s, r) => s + r.grossRevenueUsd, 0), 4);
+  const totalProviderNetUsd = round(quotedRoutes.reduce((s, r) => s + r.providerNetUsd, 0), 4);
+  const totalGatewayUsd = round(quotedRoutes.reduce((s, r) => s + r.gatewayRevenueUsd, 0), 4);
+  const totalOracleUsd = round(quotedRoutes.reduce((s, r) => s + r.oracleRevenueUsd, 0), 4);
+
+  return {
+    service: manifest.service || manifest.name || 'x402-gateway',
+    routeCount: quotedRoutes.length,
+    monthlyCallsPerRoute,
+    totalGrossUsd,
+    totalProviderNetUsd,
+    totalGatewayUsd,
+    totalOracleUsd,
+    routes: quotedRoutes,
+  };
+}
+
 export function generateMarkdownPricingTable({
   productName,
   freeTier = 'Public CLI & interactive sandbox',
