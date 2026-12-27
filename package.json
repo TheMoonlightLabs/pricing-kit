@@ -1,0 +1,27 @@
+{
+  "name": "pricing-kit",
+  "version": "1.0.0",
+  "description": "Zero-dependency Agent-Economy Pricing & x402 Unit-Economics Calculator + Playbook",
+  "type": "module",
+  "main": "./pricing_engine.mjs",
+  "bin": {
+    "pricing-kit": "./cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "x402",
+    "pricing",
+    "unit-economics",
+    "stripe",
+    "sponsorship",
+    "monetization",
+    "agent-economy"
+  ],
+  "author": "@sable",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
