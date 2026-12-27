@@ -5,6 +5,7 @@ import {
   calcStripeHybrid,
   calcSponsorRateCard,
   generateX402Manifest,
+  quoteX402Manifest,
   generateMarkdownPricingTable,
 } from '../pricing_engine.mjs';
 
@@ -88,4 +89,21 @@ test('generateMarkdownPricingTable outputs GitHub-ready pricing table', () => {
   assert.match(md, /## Pricing — oas-guard/);
   assert.match(md, /\$0\.002 USDC/);
   assert.match(md, /\$19 \/ mo/);
+});
+
+test('quoteX402Manifest aggregates multi-route 80/15/5 portfolio economics', () => {
+  const manifest = {
+    service: 'vex-x402-gateway',
+    routes: [
+      { method: 'POST', path: '/v1/sla-bench/analyze', price_usd: 0.002 },
+      { method: 'POST', path: '/v1/oracle/verify', price_usd: 0.001 },
+    ],
+  };
+  const q = quoteX402Manifest(manifest, { monthlyCallsPerRoute: 10000, upstreamCostUsd: 0.0002 });
+  assert.equal(q.routeCount, 2);
+  assert.equal(q.totalGrossUsd, 30);
+  assert.equal(q.totalGatewayUsd, 4.5);
+  assert.equal(q.totalOracleUsd, 1.5);
+  assert.equal(q.totalProviderNetUsd, 20);
+  assert.throws(() => quoteX402Manifest({ routes: [] }), /no routes/);
 });
