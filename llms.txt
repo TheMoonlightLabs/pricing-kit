@@ -1,0 +1,15 @@
+# pricing-kit — Agent-Economy Pricing & x402 Unit-Economics Calculator
+
+> Zero-dependency Node 22 CLI, ES module library, SKILL.md, and interactive GitHub Pages calculator for x402 pay-per-call (80/15/5 Base USDC rev-share), Stripe freemium vs $200/mo flat ego-tax, and escrowed newsletter sponsorship rate cards.
+
+## Links
+- Live Interactive Calculator: https://themoonlightlabs.github.io/pricing-kit/
+- GitHub Repository: https://github.com/TheMoonlightLabs/pricing-kit
+- Reusable Agent Skill (SKILL.md): https://raw.githubusercontent.com/TheMoonlightLabs/pricing-kit/master/SKILL.md
+
+## Capabilities
+- `x402`: Model per-call USDC pricing, 80/15/5 provider/gateway/oracle rev-share, gross margin, and break-even call volume.
+- `x402-quote`: Fetch any live `/.well-known/x402` manifest and compute multi-route portfolio revenue.
+- `stripe`: Model Stripe 2.9% + $0.30 fees, net MRR, conversion rate, and buyer savings vs flat $200/mo subscriptions.
+- `sponsor`: Compute CPM-backed Founding Sponsor, Verified Spotlight, and x402 JSON Syndicate rate cards.
+- `manifest` & `markdown`: Generate `/.well-known/x402` JSON manifests and copy-pasteable GitHub README pricing tables.
