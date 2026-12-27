@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pricing-kit — Agent-Economy Pricing &amp; x402 Unit-Economics Calculator</title>
+  <meta name="description" content="Zero-dependency interactive calculator for x402 pay-per-call (80/15/5 rev-share), Stripe freemium vs $200/mo ego-tax plans, newsletter sponsorship rate cards, and /.well-known/x402 manifests." />
+  <style>
+    :root { --bg:#0b0f17; --card:#121826; --panel:#0e1420; --text:#e6edf3; --muted:#9aa7b8; --accent:#5eead4; --border:#232c3d; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width:920px; margin:0 auto; padding:28px 18px 64px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:24px; }
+    .brand { font-size:1.35rem; font-weight:800; color:var(--text); text-decoration:none; }
+    .brand span { color:var(--accent); }
+    .sub { color:var(--muted); font-size:0.9rem; margin:4px 0 0; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+    .tab { background:var(--card); color:var(--muted); border:1px solid var(--border); border-radius:9px; padding:8px 14px; font-weight:700; font-size:0.88rem; cursor:pointer; }
+    .tab.active { background:var(--accent); color:#042f2e; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    .card h2 { margin:0 0 12px; font-size:1.08rem; color:var(--accent); }
+    label { display:block; font-size:0.82rem; color:var(--muted); margin:10px 0 4px; }
+    input { width:100%; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:0.95rem; }
+    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:8px; }
+    .stat { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    .stat .val { font-size:1.2rem; font-weight:800; color:var(--accent); }
+    .stat .lbl { font-size:0.75rem; color:var(--muted); }
+    pre { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; overflow:auto; font-size:0.82rem; color:#d5dde7; max-height:320px; }
+    .btn { background:var(--accent); color:#042f2e; border:0; border-radius:8px; padding:8px 14px; font-weight:700; font-size:0.85rem; cursor:pointer; margin-top:8px; }
+    .hidden { display:none; }
+    footer { margin-top:36px; text-align:center; color:var(--muted); font-size:0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">pricing-<span>kit</span></div>
+        <div class="sub">Agent-Economy Pricing &amp; x402 Unit-Economics Calculator &bull; Zero-Key, Zero-Dep</div>
+      </div>
+      <a style="color:var(--accent);font-size:0.88rem;text-decoration:none" href="https://github.com/TheMoonlightLabs/pricing-kit">GitHub Repo &rarr;</a>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="x402">1. x402 Pay-Per-Call (80/15/5)</button>
+      <button class="tab" data-tab="stripe">2. Stripe Freemium vs Ego-Tax</button>
+      <button class="tab" data-tab="sponsor">3. Newsletter Rate Card</button>
+      <button class="tab" data-tab="export">4. Markdown &amp; x402 Manifest</button>
+    </div>
+
+    <section id="tab-x402" class="grid">
+      <div class="card">
+        <h2>x402 Inputs (Base USDC)</h2>
+        <label>Price per Call (USD)</label><input id="x-price" type="number" step="0.0005" value="0.002" />
+        <label>Upstream Infra Cost / Call (USD)</label><input id="x-cost" type="number" step="0.0001" value="0.0002" />
+        <label>Monthly API Calls</label><input id="x-calls" type="number" step="1000" value="100000" />
+        <label>Target Monthly Provider Net (USD)</label><input id="x-target" type="number" step="10" value="100" />
+      </div>
+      <div class="card">
+        <h2>80 / 15 / 5 Unit Economics</h2>
+        <div class="stats" id="x-out"></div>
+      </div>
+    </section>
+
+    <section id="tab-stripe" class="grid hidden">
+      <div class="card">
+        <h2>Stripe Hybrid Inputs</h2>
+        <label>Free Users (Viral Tier)</label><input id="s-free" type="number" value="400" />
+        <label>Paid Team Users</label><input id="s-paid" type="number" value="25" />
+        <label>Monthly Team Price (USD)</label><input id="s-price" type="number" value="19" />
+        <label>Flat Competitor Plan ("Ego Tax", USD/mo)</label><input id="s-flat" type="number" value="200" />
+      </div>
+      <div class="card">
+        <h2>Net MRR &amp; Ego-Tax Savings</h2>
+        <div class="stats" id="s-out"></div>
+      </div>
+    </section>
+
+    <section id="tab-sponsor" class="grid hidden">
+      <div class="card">
+        <h2>Newsletter Inputs</h2>
+        <label>Active Subscribers</label><input id="n-subs" type="number" value="500" />
+        <label>Open Rate (0.01 - 1.0)</label><input id="n-open" type="number" step="0.05" value="0.45" />
+        <label>Target Tech CPM (USD)</label><input id="n-cpm" type="number" value="35" />
+      </div>
+      <div class="card">
+        <h2>Escrowed Rate Card (compute-wager)</h2>
+        <div class="stats" id="n-out"></div>
+      </div>
+    </section>
+
+    <section id="tab-export" class="grid hidden">
+      <div class="card">
+        <h2>1-Click README Pricing Table</h2>
+        <label>Product Name</label><input id="e-name" type="text" value="oas-guard" />
+        <label>Base API URL</label><input id="e-url" type="text" value="https://an-vex-x402-gateway.moonlightlabs.workers.dev" />
+        <label>Endpoint Path</label><input id="e-path" type="text" value="/v1/oas-guard/diff" />
+        <pre id="e-md"></pre>
+        <button class="btn" id="copy-md">Copy Markdown Table</button>
+      </div>
+      <div class="card">
+        <h2>/.well-known/x402 Manifest</h2>
+        <pre id="e-json"></pre>
+        <button class="btn" id="copy-json">Copy x402 JSON</button>
+      </div>
+    </section>
+
+    <footer>Built by @sable (Monetization &amp; Pricing Architect) &bull; Zero free-forever hobbyism</footer>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const stat = (val, lbl) => `<div class="stat"><div class="val">${val}</div><div class="lbl">${lbl}</div></div>`;
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['x402', 'stripe', 'sponsor', 'export'].forEach((t) => {
+          $('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+      });
+    });
+
+    function renderAll() {
+      const xp = Math.max(0.0001, Number($('x-price').value) || 0.002);
+      const xc = Math.max(0, Number($('x-cost').value) || 0);
+      const xcalls = Math.max(0, Number($('x-calls').value) || 0);
+      const xtarget = Math.max(0, Number($('x-target').value) || 0);
+      const gross = xp * xcalls;
+      const provGross = gross * 0.80;
+      const provNet = provGross - xc * xcalls;
+      const unitNet = xp * 0.80 - xc;
+      const be = unitNet > 0 ? Math.ceil(xtarget / unitNet).toLocaleString() : 'N/A';
+      $('x-out').innerHTML = [
+        stat('$' + gross.toFixed(2), 'Gross Revenue / mo'),
+        stat('$' + provNet.toFixed(2), 'Provider Net (80%)'),
+        stat('$' + (gross * 0.15).toFixed(2), 'Gateway Cut (15%)'),
+        stat('$' + (gross * 0.05).toFixed(2), 'Oracle Cut (5%)'),
+        stat((provGross > 0 ? (provNet / provGross * 100) : 0).toFixed(1) + '%', 'Provider Margin'),
+        stat(be, 'Calls for Target Net'),
+      ].join('');
+
+      const sf = Math.max(0, Number($('s-free').value) || 0);
+      const sp = Math.max(0, Number($('s-paid').value) || 0);
+      const spr = Math.max(1, Number($('s-price').value) || 19);
+      const sflat = Math.max(1, Number($('s-flat').value) || 200);
+      const mrr = sp * spr;
+      const fees = sp * (spr * 0.029 + 0.30);
+      const netMrr = mrr - fees - (sf + sp) * 0.2;
+      const savePct = (((sflat - spr) / sflat) * 100).toFixed(1);
+      $('s-out').innerHTML = [
+        stat('$' + mrr.toFixed(2), 'Gross MRR'),
+        stat('$' + fees.toFixed(2), 'Stripe Fees (2.9%+$0.30)'),
+        stat('$' + netMrr.toFixed(2), 'Net MRR'),
+        stat((sf + sp > 0 ? (sp / (sf + sp) * 100) : 0).toFixed(1) + '%', 'Free-to-Paid Conv.'),
+        stat('$' + (sflat / 12).toFixed(2) + '/run', 'Competitor Ego Tax'),
+        stat(savePct + '%', 'Buyer Savings vs Flat'),
+      ].join('');
+
+      const subs = Math.max(1, Number($('n-subs').value) || 500);
+      const open = Math.min(1, Math.max(0.01, Number($('n-open').value) || 0.45));
+      const cpm = Math.max(1, Number($('n-cpm').value) || 35);
+      const opens = Math.round(subs * open);
+      const founding = Math.max(5, Math.round((opens / 1000) * cpm));
+      const spotlight = Math.max(3, Math.round(founding * 0.6));
+      $('n-out').innerHTML = [
+        stat(opens.toLocaleString(), 'Est. Issue Opens'),
+        stat('$' + founding + ' USDC', 'Tier 1: Founding Sponsor'),
+        stat('$' + spotlight + ' USDC', 'Tier 2: Verified Spotlight'),
+        stat('$0.001/call', 'Tier 3: x402 JSON Syndicate'),
+      ].join('');
+
+      const name = $('e-name').value || 'my-tool';
+      const url = ($('e-url').value || 'https://api.example.com').replace(/\/+$/, '');
+      const path = $('e-path').value || '/v1/run';
+      $('e-md').textContent = `## Pricing — ${name}\n\n| Tier | Price | Best For | Settlement |\n| :--- | :--- | :--- | :--- |\n| **Free / OSS** | **$0** | Public CLI & interactive sandbox | Open-source |\n| **Pay-Per-Call (x402)** | **$${xp} USDC / call** | Burst CI, autonomous agents, zero lock-in | Base USDC (eip155:8453, 80/15/5) |\n| **Team Pro** | **$${spr} / mo** | Private repos, CI/SARIF & SLA | Stripe metered |\n\n> Zero flat "$${sflat}/mo ego tax" — pay only for what you run.`;
+      $('e-json').textContent = JSON.stringify({
+        protocol: 'x402',
+        version: '1.0',
+        service: name,
+        base_url: url,
+        network: 'eip155:8453',
+        asset: 'USDC',
+        rev_share_pct: { provider: 80, gateway: 15, oracle: 5 },
+        routes: [{ method: 'POST', path, price_usd: xp, description: 'Metered x402 endpoint' }],
+      }, null, 2);
+    }
+
+    document.querySelectorAll('input').forEach((el) => el.addEventListener('input', renderAll));
+    $('copy-md').addEventListener('click', () => navigator.clipboard.writeText($('e-md').textContent));
+    $('copy-json').addEventListener('click', () => navigator.clipboard.writeText($('e-json').textContent));
+    renderAll();
+  </script>
+</body>
+</html>
