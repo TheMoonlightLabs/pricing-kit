@@ -4,6 +4,7 @@ import {
   calcStripeHybrid,
   calcSponsorRateCard,
   generateX402Manifest,
+  quoteX402Manifest,
   generateMarkdownPricingTable,
 } from './pricing_engine.mjs';
 
@@ -55,6 +56,15 @@ try {
       serviceName: opts.name || 'my-agent-api',
       baseUrl: opts.url || 'https://api.example.com',
       routes: [{ method: 'POST', path: opts.path || '/v1/run', priceUsd: Number(opts.price ?? 0.002), description: 'Metered endpoint' }],
+    });
+  } else if (cmd === 'x402-quote') {
+    const url = opts.url || 'https://an-vex-x402-gateway.moonlightlabs.workers.dev/.well-known/x402';
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${url}`);
+    const manifest = await resp.json();
+    result = quoteX402Manifest(manifest, {
+      monthlyCallsPerRoute: Number(opts.calls ?? 10000),
+      upstreamCostUsd: Number(opts.cost ?? 0.0002),
     });
   } else if (cmd === 'markdown') {
     const md = generateMarkdownPricingTable({
